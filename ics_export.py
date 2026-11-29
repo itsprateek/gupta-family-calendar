@@ -167,7 +167,7 @@ if __name__ == "__main__":
     ap.add_argument("--name", default=None, help="calendar name inside the file")
     a = ap.parse_args()
     ids = {x.strip() for x in a.ids.split(",") if x.strip()} if a.ids else None
-    blob, n, probs = build_calendar(a.events, ids, a.who, a.name or ("%s School Event Calendar" % a.who.title() if a.who else CAL_NAME))
+    blob, n, probs = build_calendar(a.events, ids, a.who, a.name or ("%s School" % a.who.title() if a.who else CAL_NAME))
     for p in probs:
         print("WARNING: " + p, file=sys.stderr)
     with open(a.out, "wb") as f:
