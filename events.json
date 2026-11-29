@@ -1,5 +1,5 @@
 {
- "last_checked": "2026-11-21T23:15:00-06:00",
+ "last_checked": "2026-11-29T11:18:32-06:00",
  "events": [
   {
    "id": "2026-11-23-no-school-thanksgiving-yuv",
@@ -138,8 +138,8 @@
     "ivaan"
    ],
    "location": "PMA covered area",
-   "notes": "Rocking Christmas concert; time not listed",
-   "source": "PMA weekly update Nov 16-20 (emailed 2026-11-21)"
+   "notes": "Rocking Christmas concert; times by class: Primary One 9:00, Two 9:40, Three 10:20, Four 11:00 AM (check Ivaan's class)",
+   "source": "PMA weekly update Nov 16-20 (emailed 2026-11-21); PMA weekly update Nov 30-Dec 4 (emailed 2026-11-29)"
   },
   {
    "id": "2026-12-16-candyland-extra-recess-yuv",
@@ -241,6 +241,27 @@
    "source": "PMA weekly update Nov 16-20 (emailed 2026-11-21)"
   },
   {
+   "id": "2026-12-31-pma-early-closure-ivaan",
+   "title": "PMA early closure at 3pm",
+   "date": "2026-12-31",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "notes": "PMA closes at 3:00 PM",
+   "source": "PMA weekly update Nov 30-Dec 4 (emailed 2026-11-29)"
+  },
+  {
+   "id": "2027-01-01-pma-closed-new-years-ivaan",
+   "title": "PMA closed - New Year's Day",
+   "date": "2027-01-01",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "source": "PMA weekly update Nov 30-Dec 4 (emailed 2026-11-29)"
+  },
+  {
    "id": "2027-01-05-first-day-back-yuv",
    "title": "First day back at school",
    "date": "2027-01-05",
@@ -249,6 +270,16 @@
     "yuv"
    ],
    "source": "Kinder newsletter wk 15 (emailed 2026-11-19)"
+  },
+  {
+   "id": "2027-01-18-pma-closed-mlk-ivaan",
+   "title": "PMA closed - MLK Day",
+   "date": "2027-01-18",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "source": "PMA weekly update Nov 30-Dec 4 (emailed 2026-11-29)"
   },
   {
    "id": "2027-01-26-pto-storm-lab-yuv",
