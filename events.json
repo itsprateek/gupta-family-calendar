@@ -134,11 +134,13 @@
    "title": "Primary Winter Concert",
    "date": "2026-12-15",
    "end_date": null,
+   "start": "09:00",
+   "end": "09:40",
    "who": [
     "ivaan"
    ],
    "location": "PMA covered area",
-   "notes": "Rocking Christmas concert; times by class: Primary One 9:00, Two 9:40, Three 10:20, Four 11:00 AM (check Ivaan's class)",
+   "notes": "Rocking Christmas concert; Ivaan is in Primary One (9:00). Arrive early to park",
    "source": "PMA weekly update Nov 16-20 (emailed 2026-11-21); PMA weekly update Nov 30-Dec 4 (emailed 2026-11-29)"
   },
   {
@@ -168,12 +170,12 @@
    "title": "All Pro Dads",
    "date": "2026-12-18",
    "end_date": null,
-   "start": "07:15",
+   "start": "07:10",
    "end": "07:45",
    "who": [
     "adults"
    ],
-   "source": "Kinder newsletter wk 15 (emailed 2026-11-19)"
+   "source": "Kinder newsletter wk 15 (emailed 2026-11-19); Yuv's December calendar (sent 2026-11-30)"
   },
   {
    "id": "2026-12-18-champion-assembly-yuv",
@@ -214,11 +216,12 @@
    "date": "2026-12-18",
    "end_date": null,
    "start": "09:00",
+   "end": "11:00",
    "who": [
     "yuv"
    ],
    "notes": "Candy Land winter parties",
-   "source": "Kinder newsletter wk 15 (emailed 2026-11-19) + Candy Land flyer"
+   "source": "Kinder newsletter wk 15 (emailed 2026-11-19) + Candy Land flyer; Yuv's December calendar (sent 2026-11-30)"
   },
   {
    "id": "2026-12-21-no-school-winter-break-yuv",
