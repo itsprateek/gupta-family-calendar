@@ -1,5 +1,5 @@
 {
- "last_checked": "2026-11-29T11:18:32-06:00",
+ "last_checked": "2026-12-02T14:30:00-06:00",
  "events": [
   {
    "id": "2026-11-23-no-school-thanksgiving-yuv",
@@ -115,6 +115,28 @@
    ],
    "notes": "wear red and white",
    "source": "Cockrell Candy Land flyer (in wk 15 email)"
+  },
+  {
+   "id": "2026-12-14-gingerbread-fastpass-yuv",
+   "title": "Gingerbread fast pass due",
+   "date": "2026-12-14",
+   "end_date": null,
+   "who": [
+    "yuv"
+   ],
+   "notes": "sign up before 8 AM to join the Dec 15 2 PM house building (parents invited)",
+   "source": "Kinder email from Prosper ISD, forwarded 2026-12-02"
+  },
+  {
+   "id": "2026-12-15-gingerbread-day-dress-yuv",
+   "title": "Gingerbread Day: dress up",
+   "date": "2026-12-15",
+   "end_date": null,
+   "who": [
+    "yuv"
+   ],
+   "notes": "dress as a gingerbread boy or girl (brown shirt with buttons or a costume)",
+   "source": "Kinder email from Prosper ISD, forwarded 2026-12-02"
   },
   {
    "id": "2026-12-15-gingerbread-houses-yuv",
