@@ -1,5 +1,5 @@
 {
- "last_checked": "2026-12-02T14:30:00-06:00",
+ "last_checked": "2026-12-03T14:05:00-06:00",
  "events": [
   {
    "id": "2026-11-23-no-school-thanksgiving-yuv",
@@ -315,6 +315,17 @@
     "yuv"
    ],
    "source": "Kinder newsletter wk 15 (emailed 2026-11-19)"
+  },
+  {
+   "id": "2026-12-07-sack-lunch-form-yuv",
+   "title": "Sack lunch form due (Dec 18)",
+   "date": "2026-12-07",
+   "end_date": null,
+   "who": [
+    "yuv"
+   ],
+   "notes": "Order a sack lunch for Fri Dec 18 (early release, lunch in classroom at a different time) via the Google form from Ms. Smith's email; due by Mon Dec 7",
+   "source": "Kinder email 'Sack Lunch - 12/18' (fwd 2026-12-03)"
   }
  ]
 }
