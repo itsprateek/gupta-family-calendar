@@ -109,15 +109,22 @@ def build_calendar(events_path="events.json", only_ids=None, who=None, calname=C
             if desc:
                 ev.add("description", "\n".join(desc))
 
+            weekly = str(raw.get("repeat", "")).lower() == "weekly"
             if raw.get("start"):
                 start = _hhmm(d0, raw["start"]).astimezone(timezone.utc)
                 ev.add("dtstart", start)
                 if raw.get("end"):
                     ev.add("dtend", _hhmm(d0, raw["end"]).astimezone(timezone.utc))
+                if weekly:  # end_date = last day of the series
+                    ev.add("rrule", {"freq": "weekly", "until": _hhmm(d1, raw["start"]).astimezone(timezone.utc)})
                 alerts = TIMED_ALERTS
             else:
                 ev.add("dtstart", d0)
-                ev.add("dtend", d1 + timedelta(days=1))  # DTEND is exclusive for all-day
+                if weekly:
+                    ev.add("dtend", d0 + timedelta(days=1))
+                    ev.add("rrule", {"freq": "weekly", "until": d1})
+                else:
+                    ev.add("dtend", d1 + timedelta(days=1))  # DTEND is exclusive for all-day
                 ev.add("transp", "TRANSPARENT")           # don't mark the whole day "busy"
                 alerts = ALLDAY_ALERTS
 

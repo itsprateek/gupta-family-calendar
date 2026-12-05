@@ -152,6 +152,9 @@ def load_email_events(path, win_start, win_end):
             key = _key_for([w.lower().strip() for w in who])
             title = raw["title"].strip()
             all_day = not raw.get("start")
+            # "repeat": "weekly" = same weekday every week from `date` through
+            # `end_date` (the last day of the series, not a multi-day span).
+            step = 7 if str(raw.get("repeat", "")).lower() == "weekly" else 1
             d = d0
             while d <= d1:
                 if win_start <= d <= win_end:
@@ -163,7 +166,7 @@ def load_email_events(path, win_start, win_end):
                     events.append(make_event(key, title, d, all_day, start, end,
                                              raw.get("location", ""), "email",
                                              raw.get("notes", "")))
-                d += timedelta(days=1)
+                d += timedelta(days=step)
         except Exception as exc:  # one bad row must not break the page
             problems.append("events.json: skipped %r (%s)" % (raw.get("title", raw), exc))
     return events, problems

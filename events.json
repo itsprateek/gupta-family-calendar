@@ -327,6 +327,45 @@
    ],
    "notes": "Order a sack lunch for Fri Dec 18 (early release, lunch in classroom at a different time) via the Google form from Ms. Smith's email; due by Mon Dec 7",
    "source": "Kinder email 'Sack Lunch - 12/18' (fwd 2026-12-03)"
+  },
+  {
+   "id": "2026-12-05-kidstrong-ivaan",
+   "title": "KidStrong",
+   "date": "2026-12-05",
+   "end_date": "2027-06-30",
+   "repeat": "weekly",
+   "start": "09:30",
+   "end": "10:30",
+   "who": [
+    "ivaan"
+   ],
+   "source": "Prateek, weekly Saturday class (also on the Ivaan School Google calendar)"
+  },
+  {
+   "id": "2026-12-06-swim-class-ivaan",
+   "title": "Swim class",
+   "date": "2026-12-06",
+   "end_date": "2027-06-30",
+   "repeat": "weekly",
+   "start": "10:45",
+   "end": "11:15",
+   "who": [
+    "ivaan"
+   ],
+   "source": "Prateek, weekly Sunday class (also on the Ivaan School Google calendar)"
+  },
+  {
+   "id": "2026-12-06-swim-class-yuv",
+   "title": "Swim class",
+   "date": "2026-12-06",
+   "end_date": "2027-06-30",
+   "repeat": "weekly",
+   "start": "11:20",
+   "end": "11:50",
+   "who": [
+    "yuv"
+   ],
+   "source": "Prateek, weekly Sunday class (also on the Yuv School Google calendar)"
   }
  ]
 }
