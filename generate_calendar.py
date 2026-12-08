@@ -17,6 +17,7 @@ loading and conflict logic live in famcal.py (shared with notify.py).
 """
 
 import html as html_mod
+import json
 import os
 import sys
 from datetime import date, datetime, timedelta
@@ -240,6 +241,14 @@ def short_date(d):
 
 # ------------------------------------------------------- v2 page pieces
 
+def check_box(ev):
+    """Tap box for to-do style items (due, bring, wear, forms...). Empty for
+    plain events. The script at the bottom of the page makes it work."""
+    if not famcal.is_todo(ev):
+        return ""
+    return f'<span class="chk" data-id="{esc(famcal.check_id(ev))}"></span>'
+
+
 def week_chip(ev, conflicted):
     p = PEOPLE[ev["key"]]
     cls = "event cf" if conflicted else "event"
@@ -248,7 +257,7 @@ def week_chip(ev, conflicted):
     return (
         f'<div class="{cls}" style="background:{p["tint"]};'
         f'border-left-color:{p["color"]};color:{p["text"]}">'
-        f'<span class="time">{warn}{time_label(ev)}</span>{esc(ev["title"])}{badge}</div>'
+        f'<span class="time">{check_box(ev)}{warn}{time_label(ev)}</span>{esc(ev["title"])}{badge}</div>'
     )
 
 
@@ -256,6 +265,7 @@ def card_item(ev, conflicted):
     p = PEOPLE[ev["key"]]
     when = "" if ev["all_day"] else fmt_range(ev) + " "
     bits = [
+        check_box(ev),
         f'<span class="dot" style="background:{p["color"]}"></span>',
         f'<b style="color:{p["text"]}">{esc(p["label"])}</b> ',
         f'<span class="soft">{when}</span>{esc(ev["title"])}',
@@ -341,7 +351,7 @@ def build_extras(today, events, conflicts, visible):
             badge = ' <span class="mail">email</span>' if e["source"] == "email" else ""
             chips += (
                 f'<div class="uchip" style="background:{p["tint"]};border-left-color:{p["color"]};'
-                f'color:{p["text"]}"><b>{warn}{when}</b>{esc(e["title"])}{thru}{badge}</div>'
+                f'color:{p["text"]}">{check_box(e)}<b>{warn}{when}</b>{esc(e["title"])}{thru}{badge}</div>'
             )
         if len(groups[d]) > UPCOMING_PER_GROUP:
             chips += f'<div class="soft">+{len(groups[d]) - UPCOMING_PER_GROUP} more</div>'
@@ -445,6 +455,8 @@ def render_html(week_start, week_end, by_day, generated_at, offset, weather, vis
     }.items():
         css = css.replace(token, value)
 
+    check_js = CHECK_JS.replace("@API@", json.dumps(CHECKS_URL).replace("</", "<\\/"))
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -467,12 +479,104 @@ def render_html(week_start, week_end, by_day, generated_at, offset, weather, vis
   <div class="week">{days_html}
   </div>
   {upcoming_html}
-  <div class="footer">Updated {updated_label}</div>
+  <div class="footer">Updated {updated_label}<span id="sync"></span></div>
 </div>
-
+{check_js}
 </body>
 </html>
 """
+
+
+# Shared check-off store (secret env var CHECKS_URL). Empty = checks stay on this screen.
+CHECKS_URL = ""
+
+CHECK_JS = """<script>
+(function () {
+  var API = @API@;
+  var KEY = "famcal-checks-v1";
+  var done = {};      // id -> 1, what this screen believes is checked
+  var pending = {};   // id -> true/false, taps not yet saved to the shared store
+  var busy = false;
+  var note = document.getElementById("sync");
+
+  function say(t) { if (note && API) { note.innerHTML = t; } }
+  function load() {
+    try { done = JSON.parse(window.localStorage.getItem(KEY) || "{}") || {}; } catch (e) { done = {}; }
+  }
+  function save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+  }
+  function paint() {
+    var els = document.querySelectorAll(".chk");
+    for (var i = 0; i < els.length; i++) {
+      var on = !!done[els[i].getAttribute("data-id")];
+      var box = els[i], row = box.parentNode;
+      if (on) { box.classList.add("on"); row.classList.add("done"); }
+      else { box.classList.remove("on"); row.classList.remove("done"); }
+    }
+  }
+  function prune(obj) {
+    var cut = new Date(new Date().getTime() - 45 * 86400000).toISOString().slice(0, 10);
+    for (var id in obj) { if (obj.hasOwnProperty(id) && id.slice(0, 10) < cut) { delete obj[id]; } }
+    return obj;
+  }
+  function anyPending() { for (var k in pending) { if (pending.hasOwnProperty(k)) { return true; } } return false; }
+  function overlay(base) {
+    for (var id in pending) { if (pending.hasOwnProperty(id)) { if (pending[id]) { base[id] = 1; } else { delete base[id]; } } }
+    return base;
+  }
+  function request(method, body, cb) {
+    var r = new XMLHttpRequest();
+    r.open(method, API, true);
+    r.timeout = 10000;
+    r.onreadystatechange = function () { if (r.readyState === 4) { cb(r.status, r.responseText); } };
+    r.send(body);
+  }
+  function parse(status, text) {
+    if (status === 404) { return {}; }
+    if (status < 200 || status > 299) { return null; }
+    try { var o = text ? JSON.parse(text) : {}; return (o && typeof o === "object" && !(o instanceof Array)) ? o : {}; } catch (e) { return null; }
+  }
+  // One round trip: read the shared list, apply our unsent taps, write it back.
+  function sync() {
+    if (!API || busy) { return; }
+    busy = true;
+    var sent = pending;
+    request("GET", null, function (st, txt) {
+      var remote = parse(st, txt);
+      if (remote === null) { busy = false; say("&middot; checks offline"); return; }
+      var wasPending = anyPending();
+      var merged = prune(overlay(remote));
+      if (!wasPending) {
+        done = merged; save(); paint(); busy = false; say("&middot; checks synced"); return;
+      }
+      request("PUT", JSON.stringify(merged), function (st2) {
+        busy = false;
+        if (st2 >= 200 && st2 < 300) {
+          for (var id in sent) { if (sent.hasOwnProperty(id) && pending[id] === sent[id]) { delete pending[id]; } }
+          done = merged; save(); paint(); say("&middot; checks synced");
+        } else { say("&middot; checks offline"); }
+      });
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    while (t && t !== document) {
+      if (t.className && String(t.className).indexOf("chk") > -1) {
+        var id = t.getAttribute("data-id");
+        var on = !done[id];
+        if (on) { done[id] = 1; } else { delete done[id]; }
+        pending[id] = on;
+        save(); paint(); sync();
+        return;
+      }
+      t = t.parentNode;
+    }
+  }, false);
+  load(); paint(); sync();
+  if (API) { window.setInterval(sync, 60000); }
+})();
+</script>"""
 
 
 CSS = """
@@ -663,6 +767,28 @@ CSS = """
     border-radius: 3px;
     padding: 0 2px;
   }
+  /* check-off boxes on to-do style items */
+  .chk {
+    position: relative;
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 5px;
+    vertical-align: -3px;
+    border: 2px solid #6B7B78;
+    border-radius: 4px;
+    background: #FFFFFF;
+    cursor: pointer;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  .chk:after { content: ""; position: absolute; top: -9px; left: -9px; right: -9px; bottom: -9px; }
+  .chk.on { background: #2E7D4F; border-color: #2E7D4F; }
+  .chk.on:before {
+    content: "\\2713"; position: absolute; left: 0; top: -3px;
+    color: #FFFFFF; font-size: 12px; font-weight: bold; line-height: 16px;
+  }
+  .done { opacity: 0.55; text-decoration: line-through; }
+  #sync { margin-left: 12px; }
   .more { font-size: 11px; color: @SOFT@; padding: 1px 3px; }
   .empty {
     color: @LINE@;
@@ -704,6 +830,8 @@ CSS = """
 
 
 def main():
+    global CHECKS_URL
+    CHECKS_URL = os.environ.get("CHECKS_URL", "").strip()
     now = famcal.now_local()
     override = os.environ.get("CAL_TODAY")  # YYYY-MM-DD, for local testing only
     if override:

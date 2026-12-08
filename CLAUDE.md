@@ -12,6 +12,10 @@ The look follows the season/holiday (`THEMES` and `theme_for(today)` in `generat
 
 A second workflow, `.github/workflows/notify.yml`, runs `notify.py`, which sends ntfy phone notifications: the evening before (7pm Central, only if the kids have something or there is a conflict) and a Friday 4pm digest of the kids' next 10 days with conflicts.
 
+## Check-offs
+
+To-do style items (`famcal.is_todo`: title or notes mention due, bring, wear, return, form, pay, sign up, etc.; an `events.json` row can force it with `"todo": true` or `"todo": false`) get a tap box wherever they are drawn (week chips, Today/Tomorrow cards, the kids strip). `famcal.check_id` (`date|person|title-slug`) is the stable id, so the same item is checked everywhere on the page. The inline script in `generate_calendar.py` (`CHECK_JS`) keeps checks in `localStorage` and, when the secret env var `CHECKS_URL` is set (a URL that accepts GET and PUT of one JSON object and allows CORS), syncs them there every 60 seconds so the iPad and the parents' phones agree. Unset, checks stay on that one screen. The URL is injected at build time and never stored in the repo; ids older than 45 days are pruned. The footer shows "checks synced" or "checks offline".
+
 ## Commands
 
 There are no linters. To run the generator locally:
@@ -38,7 +42,7 @@ python notify.py --mode friday --today 2026-11-20 --dry-run
 
 ## Hard constraints
 
-- **iOS 9 Safari compatibility** is the reason for everything unusual in the HTML: no JavaScript, no CSS Grid, no CSS custom properties, flexbox only, and a `<meta http-equiv="refresh" content="1800">` tag for auto-reload. Don't modernize the output HTML.
+- **iOS 9 Safari compatibility** is the reason for everything unusual in the HTML: no JavaScript (the one exception is the small check-off script, see below; it must stay ES5 with XMLHttpRequest, no `fetch`/`let`/arrow functions, and the page must still read fine if it never runs), no CSS Grid, no CSS custom properties, flexbox only, and a `<meta http-equiv="refresh" content="1800">` tag for auto-reload. Don't modernize the output HTML.
 - The output must remain a single self-contained file (inline CSS, no external assets) since it's deployed as-is to Pages.
 - The current-week page must fit one iPad mini screen (1024x768): the day columns have a fixed event height and show "+N more" past `MAX_PER_DAY`; the highlight cards and upcoming strip are fixed height. Re-check with a 1024x768 screenshot after layout changes.
 

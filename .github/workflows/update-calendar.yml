@@ -37,6 +37,7 @@ jobs:
           ADULTS_ICS_URL: ${{ secrets.ADULTS_ICS_URL }}
           YUV_ICS_URL: ${{ secrets.YUV_ICS_URL }}
           IVAAN_ICS_URL: ${{ secrets.IVAAN_ICS_URL }}
+          CHECKS_URL: ${{ secrets.CHECKS_URL }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

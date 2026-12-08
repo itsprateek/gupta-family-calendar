@@ -76,10 +76,10 @@ def _to_local(dt):
 
 
 def make_event(key, title, day, all_day, start=None, end=None, location="",
-               source="calendar", notes=""):
+               source="calendar", notes="", todo=None):
     return {"key": key, "title": title, "date": day, "all_day": all_day,
             "start": start, "end": end, "location": location,
-            "source": source, "notes": notes}
+            "source": source, "notes": notes, "todo": todo}
 
 
 def _expand_component(comp, key, win_start, win_end):
@@ -165,7 +165,7 @@ def load_email_events(path, win_start, win_end):
                             end = _hhmm(d, raw["end"])
                     events.append(make_event(key, title, d, all_day, start, end,
                                              raw.get("location", ""), "email",
-                                             raw.get("notes", "")))
+                                             raw.get("notes", ""), raw.get("todo")))
                 d += timedelta(days=step)
         except Exception as exc:  # one bad row must not break the page
             problems.append("events.json: skipped %r (%s)" % (raw.get("title", raw), exc))
@@ -231,6 +231,8 @@ def load_range(range_start, range_end, events_path="events.json"):
         if dup is not None:
             if e.get("notes") and not dup.get("notes"):
                 dup["notes"] = e["notes"]  # keep the "wear red" detail from the email copy
+            if dup.get("todo") is None and e.get("todo") is not None:
+                dup["todo"] = e["todo"]
             continue
         deduped.append(e)
         by_date.setdefault(e["date"], []).append(e)
@@ -244,6 +246,30 @@ def load_all(today, events_path="events.json", span_days=21):
     win_end = max(win_start + timedelta(days=6), today + timedelta(days=span_days))
     events, errors, ok = load_range(win_start, win_end, events_path)
     return events, errors, (win_start, win_end), ok
+
+
+# ---------------------------------------------------------------- check-offs
+
+# Words that make an item something to DO (not just attend). An events.json row
+# can override the guess with "todo": true / false.
+_TODO_RE = re.compile(
+    r"\b(due|deadline|bring|wear|return|submit|sign[- ]?up|sign|form|forms|pay|payment|"
+    r"money|fee|rsvp|order|pack|donat\w*|send|turn in|dress[- ]?up|spirit)\b", re.I)
+
+
+def is_todo(ev):
+    """True if this item gets a check box on the page."""
+    if ev.get("todo") is not None:
+        return bool(ev["todo"])
+    return bool(_TODO_RE.search("%s %s" % (ev["title"], ev.get("notes") or "")))
+
+
+def check_id(ev):
+    """Stable id shared by every place the same item is drawn on the page and
+    kept in the shared check-off store. Starts with the date so old ones can be
+    pruned. The same event keeps the same id from build to build."""
+    slug = re.sub(r"[^a-z0-9]+", "-", ev["title"].lower()).strip("-")[:40]
+    return "%s|%s|%s" % (ev["date"].isoformat(), ev["key"], slug)
 
 
 # ---------------------------------------------------------------- conflicts

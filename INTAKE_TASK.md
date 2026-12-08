@@ -29,6 +29,7 @@ Once a day, read new school/activity emails and PDFs and put the dates into `eve
     "notes": "wear dress clothes", "source": "PTA flyer, email of 2026-11-20"}
    ```
    - `start`/`end` are 24h `HH:MM` Central time. Leave `start` out for all-day items. `end_date` only for multi-day items.
+   - Optional `"todo": true|false` forces or suppresses the check box on the page; by default items whose title/notes say due, bring, wear, form, pay, sign up, etc. get one.
    - `title` is short (under ~40 chars). Put the "bring / wear / due" detail in `notes`: it shows in the daily highlight.
    - Never guess. If a date or the child is unclear, add nothing and mention it in your summary.
 5. Remove entries whose date is more than 7 days in the past.
