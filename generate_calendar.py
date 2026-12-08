@@ -527,7 +527,10 @@ CHECK_JS = """<script>
   }
   function request(method, body, cb) {
     var r = new XMLHttpRequest();
-    r.open(method, API, true);
+    // Google Apps Script web apps take POST (not PUT) and need a "simple" content type.
+    var post = method === "PUT" && API.indexOf("script.google.com") > -1;
+    r.open(post ? "POST" : method, API, true);
+    if (post) { r.setRequestHeader("Content-Type", "text/plain;charset=utf-8"); }
     r.timeout = 10000;
     r.onreadystatechange = function () { if (r.readyState === 4) { cb(r.status, r.responseText); } };
     r.send(body);
