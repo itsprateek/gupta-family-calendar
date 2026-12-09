@@ -494,18 +494,22 @@ CHECK_JS = """<script>
 (function () {
   var API = @API@;
   var KEY = "famcal-checks-v1";
+  var PKEY = "famcal-checks-pending-v1";
   var done = {};      // id -> 1, what this screen believes is checked
-  var pending = {};   // id -> true/false, taps not yet saved to the shared store
+  var pending = {};   // id -> true/false, taps not yet saved to the shared store (also kept in localStorage)
   var busy = false;
   var note = document.getElementById("sync");
 
   function say(t) { if (note && API) { note.innerHTML = t; } }
-  function load() {
-    try { done = JSON.parse(window.localStorage.getItem(KEY) || "{}") || {}; } catch (e) { done = {}; }
+  function read(key) {
+    try { var o = JSON.parse(window.localStorage.getItem(key) || "{}"); return (o && typeof o === "object") ? o : {}; } catch (e) { return {}; }
   }
-  function save() {
-    try { window.localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+  function write(key, obj) {
+    try { window.localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
   }
+  function copy(o) { var c = {}; for (var k in o) { if (o.hasOwnProperty(k)) { c[k] = o[k]; } } return c; }
+  function load() { done = prune(read(KEY)); pending = prune(read(PKEY)); }
+  function save() { write(KEY, done); write(PKEY, pending); }
   function paint() {
     var els = document.querySelectorAll(".chk");
     for (var i = 0; i < els.length; i++) {
@@ -541,23 +545,26 @@ CHECK_JS = """<script>
     try { var o = text ? JSON.parse(text) : {}; return (o && typeof o === "object" && !(o instanceof Array)) ? o : {}; } catch (e) { return null; }
   }
   // One round trip: read the shared list, apply our unsent taps, write it back.
+  // Unsent taps are kept in localStorage, so a reload or a failed save never loses them.
   function sync() {
     if (!API || busy) { return; }
     busy = true;
-    var sent = pending;
     request("GET", null, function (st, txt) {
       var remote = parse(st, txt);
       if (remote === null) { busy = false; say("&middot; checks offline"); return; }
-      var wasPending = anyPending();
-      var merged = prune(overlay(remote));
-      if (!wasPending) {
+      var merged = prune(overlay(remote));   // shared list + every tap not saved yet
+      if (!anyPending()) {
         done = merged; save(); paint(); busy = false; say("&middot; checks synced"); return;
       }
+      var sentNow = copy(pending);           // exactly what this write carries
       request("PUT", JSON.stringify(merged), function (st2) {
         busy = false;
-        if (st2 >= 200 && st2 < 300) {
-          for (var id in sent) { if (sent.hasOwnProperty(id) && pending[id] === sent[id]) { delete pending[id]; } }
-          done = merged; save(); paint(); say("&middot; checks synced");
+        var ok = st2 >= 200 && st2 < 300;
+        if (ok) {
+          for (var id in sentNow) { if (sentNow.hasOwnProperty(id) && pending[id] === sentNow[id]) { delete pending[id]; } }
+          done = overlay(copy(merged));      // keep taps made while the write was in flight
+          save(); paint(); say("&middot; checks synced");
+          if (anyPending()) { window.setTimeout(sync, 500); }
         } else { say("&middot; checks offline"); }
       });
     });
