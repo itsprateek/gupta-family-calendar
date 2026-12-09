@@ -1,37 +1,6 @@
 {
- "last_checked": "2026-12-03T14:05:00-06:00",
+ "last_checked": "2026-12-09T13:30:00-06:00",
  "events": [
-  {
-   "id": "2026-11-23-no-school-thanksgiving-yuv",
-   "title": "No School - Thanksgiving Break",
-   "date": "2026-11-23",
-   "end_date": "2026-11-27",
-   "who": [
-    "yuv"
-   ],
-   "source": "Kinder newsletter wk 15 (emailed 2026-11-19)"
-  },
-  {
-   "id": "2026-11-25-pma-closed-thanksgiving-ivaan",
-   "title": "PMA closed - Thanksgiving Break",
-   "date": "2026-11-25",
-   "end_date": "2026-11-27",
-   "who": [
-    "ivaan"
-   ],
-   "source": "PMA weekly update Nov 16-20 (emailed 2026-11-21)"
-  },
-  {
-   "id": "2026-11-30-family-tradition-yuv",
-   "title": "Family tradition due",
-   "date": "2026-11-30",
-   "end_date": null,
-   "who": [
-    "yuv"
-   ],
-   "notes": "send a photo, video or note about a special family tradition",
-   "source": "Kinder newsletter wk 15 (emailed 2026-11-19)"
-  },
   {
    "id": "2026-12-04-fairytale-ball-yuv",
    "title": "Fairytale Ball",
@@ -366,6 +335,61 @@
     "yuv"
    ],
    "source": "Prateek, weekly Sunday class (also on the Yuv School Google calendar)"
+  },
+  {
+   "id": "2026-12-14-spirit-coziest-pjs-ivaan",
+   "title": "Spirit Week: Cozy PJ day",
+   "date": "2026-12-14",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "notes": "wear your coziest PJs (Merry, Merry, Morning)",
+   "source": "Prateek email 'Ivaan' (Christmas Spirit Week flyer), 2026-12-09"
+  },
+  {
+   "id": "2026-12-15-spirit-grinch-ivaan",
+   "title": "Spirit Week: Grinch day",
+   "date": "2026-12-15",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "notes": "dress as any character from How the Grinch Stole Christmas",
+   "source": "Prateek email 'Ivaan' (Christmas Spirit Week flyer), 2026-12-09"
+  },
+  {
+   "id": "2026-12-16-spirit-ugly-sweater-ivaan",
+   "title": "Spirit Week: Ugly sweater day",
+   "date": "2026-12-16",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "notes": "wear your ugliest Christmas sweater",
+   "source": "Prateek email 'Ivaan' (Christmas Spirit Week flyer), 2026-12-09"
+  },
+  {
+   "id": "2026-12-17-spirit-santas-workshop-ivaan",
+   "title": "Spirit Week: Santa's workshop",
+   "date": "2026-12-17",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "notes": "dress as an elf, reindeer, Santa, snowman, toy, tree, etc.",
+   "source": "Prateek email 'Ivaan' (Christmas Spirit Week flyer), 2026-12-09"
+  },
+  {
+   "id": "2026-12-18-spirit-santa-meet-greet-ivaan",
+   "title": "Spirit Week: Santa Meet & Greet",
+   "date": "2026-12-18",
+   "end_date": null,
+   "who": [
+    "ivaan"
+   ],
+   "notes": "dress in your best festive look to meet Santa",
+   "source": "Prateek email 'Ivaan' (Christmas Spirit Week flyer), 2026-12-09"
   }
  ]
 }
