@@ -529,7 +529,7 @@ CHECK_JS = """<script>
     for (var id in pending) { if (pending.hasOwnProperty(id)) { if (pending[id]) { base[id] = 1; } else { delete base[id]; } } }
     return base;
   }
-  function request(method, body, cb) {
+  function xhr(method, body, cb) {
     var r = new XMLHttpRequest();
     // Google Apps Script web apps take POST (not PUT) and need a "simple" content type.
     var post = method === "PUT" && API.indexOf("script.google.com") > -1;
@@ -538,6 +538,35 @@ CHECK_JS = """<script>
     r.timeout = 10000;
     r.onreadystatechange = function () { if (r.readyState === 4) { cb(r.status, r.responseText); } };
     r.send(body);
+  }
+  // Old Safari (iOS 9) blocks the cross-site XHR that Google redirects, so for Apps Script
+  // we load the answer as a <script> (JSONP). Writes ride in the URL as ?set=...
+  var jn = 0;
+  function jsonp(url, cb) {
+    var name = "famcalCb" + (jn++), s = document.createElement("script"), fin = false, timer;
+    function end(st, txt) {
+      if (fin) { return; }
+      fin = true; window.clearTimeout(timer);
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      if (s.parentNode) { s.parentNode.removeChild(s); }
+      cb(st, txt);
+    }
+    window[name] = function (obj) { end(200, JSON.stringify(obj)); };
+    s.onerror = function () { end(0, ""); };
+    s.onload = function () { window.setTimeout(function () { end(0, ""); }, 0); };
+    timer = window.setTimeout(function () { end(0, ""); }, 10000);
+    s.src = url + "&callback=" + name + "&_=" + new Date().getTime();
+    document.getElementsByTagName("head")[0].appendChild(s);
+  }
+  function request(method, body, cb) {
+    if (API.indexOf("script.google.com") > -1) {
+      var u = API + "?v=2" + (method === "PUT" ? "&set=" + encodeURIComponent(body) : "");
+      jsonp(u, function (st, txt) {
+        if (st === 200) { cb(st, txt); } else { xhr(method, body, cb); }   // old script or blocked: try the plain way
+      });
+      return;
+    }
+    xhr(method, body, cb);
   }
   function parse(status, text) {
     if (status === 404) { return {}; }
