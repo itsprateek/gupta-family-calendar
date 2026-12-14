@@ -551,7 +551,7 @@ CHECK_JS = """<script>
     busy = true;
     request("GET", null, function (st, txt) {
       var remote = parse(st, txt);
-      if (remote === null) { busy = false; say("&middot; checks offline"); return; }
+      if (remote === null) { busy = false; say("&middot; checks offline (read " + st + (st === 200 ? " not json" : "") + ")"); return; }
       var merged = prune(overlay(remote));   // shared list + every tap not saved yet
       if (!anyPending()) {
         done = merged; save(); paint(); busy = false; say("&middot; checks synced"); return;
@@ -565,7 +565,7 @@ CHECK_JS = """<script>
           done = overlay(copy(merged));      // keep taps made while the write was in flight
           save(); paint(); say("&middot; checks synced");
           if (anyPending()) { window.setTimeout(sync, 500); }
-        } else { say("&middot; checks offline"); }
+        } else { say("&middot; checks offline (save " + st2 + ")"); }
       });
     });
   }
